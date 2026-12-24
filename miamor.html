@@ -46,8 +46,17 @@
     white-space: nowrap;
     line-height: 1;
   }
-  .linea span { cursor: default; }
-  .linea span:hover { color: #fff; text-shadow: 0 0 8px #fff; }
+  .linea span {
+    cursor: default;
+    transition: color .15s ease, text-shadow .15s ease, transform .15s ease;
+  }
+  .linea span:hover {
+    color: #fff !important;
+    text-shadow: 0 0 4px #fff, 0 0 10px #fff, 0 0 20px #ff9ebd, 0 0 36px #ff4d7d;
+    transform: scale(1.15);
+    position: relative;
+    z-index: 2;
+  }
   @keyframes latido {
     0%, 60%, 100% { transform: scale(1); }
     12%  { transform: scale(1.025); }
@@ -61,7 +70,7 @@
 </head>
 <body>
   <h1>Te quiero mucho</h1>
-  <p class="nota">Pasa el ratón por una frase para ver en qué idioma está. Cada frase es un idioma distinto.</p>
+  <p class="nota">Pasa el ratón por una frase para ver en qué idioma está. Cada frase es un idioma distinto, y todas juntas forman un corazón.</p>
   <div id="corazon" aria-label="Corazón formado por frases de «te quiero mucho» en muchos idiomas"></div>
 
 <script>
@@ -80,7 +89,7 @@ const FRASES = [
   ["Turco","Seni çok seviyorum"],["Albanés","Të dua shumë"],["Macedonio","Многу те сакам"],
   ["Lituano","Labai tave myliu"],["Letón","Es tevi ļoti mīlu"],["Estonio","Ma armastan sind väga"],
   ["Irlandés","Tá grá mór agam duit"],["Galés","Dwi'n dy garu di'n fawr"],["Gaélico escocés","Tha gaol mòr agam ort"],
-  ["Maltés","Inhobbok ħafna"],["Latín","Te valde amo"],["Esperanto","Mi tre amas vin"],
+  ["Maltés","Inhobbok ħafna"],["Español","Te quiero mucho"],["Rumano/Catalán","Te iubesc molt"],
   ["Luxemburgués","Ech hunn dech immens gär"],["Frisón","Ik hâld folle fan dy"],
   ["Árabe","أحبك كثيرًا"],["Hebreo","אני אוהב אותך מאוד"],["Persa","خیلی دوستت دارم"],
   ["Urdu","مجھے تم سے بہت محبت ہے"],["Pastún","زه تا ډیر خوښوم"],["Kurdo","زۆر خۆشمدەویت"],
@@ -169,14 +178,14 @@ function construir() {
       if (ancho < minAncho) continue;                   // ni la frase más corta cabe
 
       // Rellenar el tramo eligiendo en cada paso la frase que mejor encaja
-      // (la más ancha que quepa, penalizando las que ya se han usado mucho).
+      // (primero las que menos han salido y, entre ellas, la más ancha que quepa).
       const elegidas = [];
       while (true) {
         let mejor = -1, mejorPuntos = -Infinity;
         for (let i = 0; i < n; i++) {
           if (elegidas.includes(i)) continue;
           if (total([...elegidas, i]) > ancho) continue;
-          const puntos = anchos[i] - usos[i] * fs * 1.5;
+          const puntos = anchos[i] - usos[i] * 10000;
           if (puntos > mejorPuntos) { mejorPuntos = puntos; mejor = i; }
         }
         if (mejor < 0) break;
